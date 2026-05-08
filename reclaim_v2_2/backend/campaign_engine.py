@@ -3,13 +3,14 @@ from typing import List, Tuple
 import models
 
 # Touchpoint definitions: (number, name, days_after_purchase)
+# Campaign spans 36 months (~3 years) across 6 touchpoints
 TOUCHPOINTS = [
-    (1, "Thank You + Review Request", 7),
-    (2, "Care & Style Tips", 30),
-    (3, "Cross-Sell Recommendation", 90),
-    (4, "Complete the Room", 180),
-    (5, "Purchase Anniversary", 365),
-    (6, "Win-Back Campaign", 548),  # ~18 months
+    (1, "Thank You + Review Request",  7),    # 1 week after purchase
+    (2, "Care & Style Tips",           30),   # 1 month
+    (3, "Cross-Sell Recommendation",   180),  # 6 months
+    (4, "Complete the Room",           365),  # 1 year
+    (5, "Purchase Anniversary",        730),  # 2 years
+    (6, "Win-Back Campaign",           1095), # 3 years
 ]
 
 
