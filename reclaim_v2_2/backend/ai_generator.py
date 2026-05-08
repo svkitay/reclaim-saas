@@ -44,19 +44,6 @@ Warm regards,
 The {store_name} Team"""
     },
     4: {
-        "subject": "Ready to complete the room, {name}?",
-        "body": """Hi {name},
-
-Six months ago you made a great choice with your {item} — and we hope it's transformed your space!
-
-Now might be the perfect time to think about completing the room. Whether it's accent pieces, lighting, or complementary furniture, we have everything you need to bring your vision together.
-
-Come visit us and let our design team help you create something truly special.
-
-Warm regards,
-The {store_name} Team"""
-    },
-    5: {
         "subject": "Happy 1-year anniversary, {name}! 🎉",
         "body": """Hi {name},
 
@@ -69,7 +56,33 @@ Thank you for choosing us — we look forward to helping you for many years to c
 Warm regards,
 The {store_name} Team"""
     },
+    5: {
+        "subject": "Two years with your {item}, {name} — still loving it?",
+        "body": """Hi {name},
+
+Two years ago you made a wonderful choice with your {item}, and we hope it's still a cherished part of your home every single day.
+
+We've been busy bringing in beautiful new pieces since then — and we think you'd love what's arrived. Come visit us and let our team show you what's new.
+
+As always, thank you for being part of the {store_name} family.
+
+Warm regards,
+The {store_name} Team"""
+    },
     6: {
+        "subject": "Holiday inspiration for your home, {name} ✨",
+        "body": """Hi {name},
+
+The holidays are the perfect time to refresh your space — and with your {item} as the anchor, there are so many beautiful directions you could go.
+
+We've just received some stunning new arrivals that would complement your home beautifully. Whether you're looking for a gift for someone special or a treat for yourself, we'd love to help you find it.
+
+Come visit us — we'd love to see you again.
+
+Warm regards,
+The {store_name} Team"""
+    },
+    7: {
         "subject": "We miss you, {name} — here's something special",
         "body": """Hi {name},
 
@@ -89,9 +102,10 @@ TOUCHPOINT_INSTRUCTIONS = {
     1: "Write a warm thank-you email. Ask for a review. Keep it brief and genuine. Do NOT recommend other products yet.",
     2: "Write a helpful care & maintenance tips email specific to the type of furniture they purchased. Give 3-4 practical tips. Do NOT push a sale.",
     3: "Write a cross-sell email recommending 2-3 complementary products from the catalogue below that would pair well with what they bought. Be specific — name the actual products. Frame it as a helpful suggestion, not a hard sell.",
-    4: "Write a 'complete the room' email. Reference the item they bought and suggest 2-3 specific pieces from the catalogue that would complete the space. Be warm and design-focused.",
-    5: "Write a 1-year purchase anniversary email. Celebrate the milestone, thank them for their loyalty, and mention 1-2 new arrivals from the catalogue they might love. Offer something special (e.g. priority service, a discount on their next visit).",
-    6: "Write a win-back email. It's been 18 months since their purchase. Acknowledge the time, mention exciting new arrivals from the catalogue, and give them a compelling reason to come back. Be warm, not pushy.",
+    4: "Write a 1-year purchase anniversary email. Celebrate the milestone, thank them for their loyalty, and mention 1-2 new arrivals from the catalogue they might love. Offer something special (e.g. priority service, a discount on their next visit).",
+    5: "Write a 2-year purchase anniversary email. Acknowledge how long they've had the piece, express genuine gratitude for their loyalty, and highlight 1-2 exciting new arrivals from the catalogue. Keep it warm and personal.",
+    6: "Write a holiday inspiration email. It's the holiday season and they purchased their item about 2.5 years ago. Suggest 1-2 seasonal gift ideas or new arrivals from the catalogue that would complement their home. Keep it festive and warm, not pushy.",
+    7: "Write a win-back email. It's been 3 years since their purchase. Acknowledge the time, mention exciting new arrivals from the catalogue, and give them a compelling reason to come back. Be warm, not pushy.",
 }
 
 
@@ -165,9 +179,9 @@ def _generate_with_claude(
             f"Write a relevant follow-up email for touchpoint {touchpoint_number}: {touchpoint_name}."
         )
 
-        # Include catalogue only for touchpoints where recommendations make sense (3, 4, 5, 6)
+        # Include catalogue for touchpoints where recommendations make sense (3-7)
         catalogue_section = ""
-        if catalogue_text and touchpoint_number in [3, 4, 5, 6]:
+        if catalogue_text and touchpoint_number in [3, 4, 5, 6, 7]:
             catalogue_section = f"""
 Store product catalogue (use these to make specific recommendations):
 {catalogue_text[:2000]}
@@ -256,9 +270,10 @@ def _generate_from_template(
             1: f"Hi {first_name}! Thanks for your {customer.item_purchased} purchase from {store_name}. We'd love a review! Reply STOP to unsubscribe.",
             2: f"Hi {first_name}! Quick care tip for your {customer.item_purchased}: dust regularly & avoid direct sunlight. Questions? Just reply! – {store_name}",
             3: f"Hi {first_name}! Loving your {customer.item_purchased}? We have pieces that pair perfectly with it. Come visit us! – {store_name}",
-            4: f"Hi {first_name}! Ready to complete the room around your {customer.item_purchased}? We'd love to help. – {store_name}",
-            5: f"Hi {first_name}! Happy 1-year anniversary with your {customer.item_purchased}! 🎉 You're a valued customer. – {store_name}",
-            6: f"Hi {first_name}! We miss you at {store_name}! Lots of new arrivals since your {customer.item_purchased}. Come see us!",
+            4: f"Hi {first_name}! Happy 1-year anniversary with your {customer.item_purchased}! 🎉 You're a valued customer. – {store_name}",
+            5: f"Hi {first_name}! Two years with your {customer.item_purchased} — we hope you're still loving it! New arrivals await. – {store_name}",
+            6: f"Hi {first_name}! Holiday inspiration for your home — beautiful new pieces at {store_name} that complement your {customer.item_purchased}. ✨",
+            7: f"Hi {first_name}! We miss you at {store_name}! Lots of new arrivals since your {customer.item_purchased}. Come see us!",
         }
         return {"subject": None, "body": sms_templates.get(touchpoint_number, sms_templates[1])}
 
