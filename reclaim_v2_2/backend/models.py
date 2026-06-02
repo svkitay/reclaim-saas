@@ -54,6 +54,9 @@ class Retailer(Base):
     # AI integration
     anthropic_api_key = Column(String(300), nullable=True)
 
+    # Location (used for GEO analysis)
+    store_city = Column(String(200), nullable=True)
+
     # Product catalogue (scraped from store website for AI recommendations)
     catalogue_url = Column(String(500), nullable=True)
     catalogue_text = Column(Text, nullable=True)
@@ -65,6 +68,31 @@ class Retailer(Base):
     # Relationships
     customers = relationship("Customer", back_populates="retailer", cascade="all, delete-orphan")
     campaign_logs = relationship("CampaignLog", back_populates="retailer", cascade="all, delete-orphan")
+
+
+class GeoAnalysis(Base):
+    """Cached GEO analysis result for a retailer."""
+    __tablename__ = "geo_analyses"
+
+    id = Column(Integer, primary_key=True, index=True)
+    retailer_id = Column(Integer, ForeignKey("retailers.id"), nullable=False, index=True)
+
+    overall_score = Column(Integer, nullable=False)
+    grade = Column(String(2), nullable=False)
+
+    ai_visibility_score = Column(Integer, default=0)
+    review_profile_score = Column(Integer, default=0)
+    digital_presence_score = Column(Integer, default=0)
+    content_authority_score = Column(Integer, default=0)
+    citation_coverage_score = Column(Integer, default=0)
+
+    competitors = Column(Text, nullable=True)       # JSON list
+    improvement_tasks = Column(Text, nullable=True)  # JSON list
+
+    store_location = Column(String(200), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    retailer = relationship("Retailer")
 
 
 class Customer(Base):

@@ -17,6 +17,7 @@ export default function Header() {
     { path: "/dashboard", label: "Dashboard" },
     { path: "/customers", label: "Customers" },
     { path: "/analytics", label: "Analytics" },
+    { path: "/geo", label: "GEO Score" },
     { path: "/logs", label: "Campaign Log" },
     { path: "/settings", label: "Settings" },
   ];

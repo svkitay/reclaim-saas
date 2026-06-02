@@ -81,6 +81,11 @@ export const api = {
   // Logs
   getLogs: () => request("/logs"),
 
+  // GEO Analysis
+  runGeoAnalysis: (data: { city?: string }) =>
+    request("/geo/analyze", { method: "POST", body: JSON.stringify(data) }),
+  getGeoReport: () => request("/geo/report"),
+
   // Admin
   adminOverview: () => request("/admin/overview"),
   adminRetailers: () => request("/admin/retailers"),

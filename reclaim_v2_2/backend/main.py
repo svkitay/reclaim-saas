@@ -14,6 +14,7 @@ import auth
 import campaign_engine
 import ai_generator
 import message_sender
+import geo_analyzer
 
 # Create tables
 Base.metadata.create_all(bind=engine)
@@ -68,6 +69,7 @@ def run_migrations():
             ("store_phone", "ALTER TABLE retailers ADD COLUMN store_phone VARCHAR(50)"),
             ("updated_at", "ALTER TABLE retailers ADD COLUMN updated_at DATETIME"),
             ("google_reviews_url", "ALTER TABLE retailers ADD COLUMN google_reviews_url VARCHAR(500)"),
+            ("store_city", "ALTER TABLE retailers ADD COLUMN store_city VARCHAR(200)"),
         ]
         
         for col_name, sql in migrations:
@@ -781,6 +783,86 @@ def get_analytics(
         click_rate=click_rate,
         touchpoint_breakdown=tp_stats,
     )
+
+
+# ─── GEO ANALYSIS ─────────────────────────────────────────────────────────────
+
+@app.post("/api/geo/analyze")
+def run_geo_analysis(
+    data: schemas.GeoAnalyzeRequest,
+    current: models.Retailer = Depends(auth.get_current_retailer),
+    db: Session = Depends(get_db),
+):
+    import json as _json
+    city = (data.city or "").strip() or (getattr(current, "store_city", None) or "").strip()
+    if not city:
+        raise HTTPException(status_code=400, detail="Please provide a city or location for the analysis.")
+
+    if data.city and data.city.strip() != (getattr(current, "store_city", None) or ""):
+        current.store_city = data.city.strip()
+        db.commit()
+
+    result = geo_analyzer.run_geo_analysis(
+        store_name=current.store_name,
+        store_city=city,
+        store_website=current.store_website,
+        google_reviews_url=getattr(current, "google_reviews_url", None),
+        store_phone=current.store_phone,
+        anthropic_api_key=current.anthropic_api_key,
+    )
+
+    analysis = models.GeoAnalysis(
+        retailer_id=current.id,
+        overall_score=result["overall_score"],
+        grade=result["grade"],
+        ai_visibility_score=result["ai_visibility_score"],
+        review_profile_score=result["review_profile_score"],
+        digital_presence_score=result["digital_presence_score"],
+        content_authority_score=result["content_authority_score"],
+        citation_coverage_score=result["citation_coverage_score"],
+        competitors=_json.dumps(result["competitors"]),
+        improvement_tasks=_json.dumps(result["tasks"]),
+        store_location=result["store_location"],
+    )
+    db.add(analysis)
+    db.commit()
+    db.refresh(analysis)
+
+    return _format_geo_report(analysis)
+
+
+@app.get("/api/geo/report")
+def get_geo_report(
+    current: models.Retailer = Depends(auth.get_current_retailer),
+    db: Session = Depends(get_db),
+):
+    analysis = (
+        db.query(models.GeoAnalysis)
+        .filter(models.GeoAnalysis.retailer_id == current.id)
+        .order_by(models.GeoAnalysis.created_at.desc())
+        .first()
+    )
+    if not analysis:
+        return None
+    return _format_geo_report(analysis)
+
+
+def _format_geo_report(analysis: models.GeoAnalysis) -> dict:
+    import json as _json
+    return {
+        "id": analysis.id,
+        "overall_score": analysis.overall_score,
+        "grade": analysis.grade,
+        "ai_visibility_score": analysis.ai_visibility_score,
+        "review_profile_score": analysis.review_profile_score,
+        "digital_presence_score": analysis.digital_presence_score,
+        "content_authority_score": analysis.content_authority_score,
+        "citation_coverage_score": analysis.citation_coverage_score,
+        "competitors": _json.loads(analysis.competitors or "[]"),
+        "tasks": _json.loads(analysis.improvement_tasks or "[]"),
+        "store_location": analysis.store_location or "",
+        "created_at": analysis.created_at.isoformat() if analysis.created_at else None,
+    }
 
 
 # ─── SUPER ADMIN ──────────────────────────────────────────────────────────────

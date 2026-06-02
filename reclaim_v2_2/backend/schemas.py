@@ -158,6 +158,41 @@ class AnalyticsResponse(BaseModel):
     touchpoint_breakdown: List[TouchpointStat]
 
 
+# ─── GEO Analysis ────────────────────────────────────────────────────────────
+
+class GeoAnalyzeRequest(BaseModel):
+    city: Optional[str] = None
+
+class CompetitorScore(BaseModel):
+    name: str
+    score: int
+    grade: str
+    notes: str
+
+class ImprovementTask(BaseModel):
+    title: str
+    description: str
+    impact: str
+    category: str
+
+class GeoReportResponse(BaseModel):
+    id: int
+    overall_score: int
+    grade: str
+    ai_visibility_score: int
+    review_profile_score: int
+    digital_presence_score: int
+    content_authority_score: int
+    citation_coverage_score: int
+    competitors: List[CompetitorScore]
+    tasks: List[ImprovementTask]
+    store_location: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
 # ─── Admin ───────────────────────────────────────────────────────────────────
 
 class AdminOverview(BaseModel):

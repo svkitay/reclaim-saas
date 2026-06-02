@@ -14,6 +14,7 @@ import Customers from "./pages/retailer/Customers";
 import Analytics from "./pages/retailer/Analytics";
 import CampaignLog from "./pages/retailer/CampaignLog";
 import Settings from "./pages/retailer/Settings";
+import GeoAnalysis from "./pages/retailer/GeoAnalysis";
 
 // Admin pages
 import AdminOverview from "./pages/admin/AdminOverview";
@@ -90,6 +91,9 @@ function AppRoutes() {
       } />
       <Route path="/settings" element={
         <ProtectedRoute><AppLayout><Settings /></AppLayout></ProtectedRoute>
+      } />
+      <Route path="/geo" element={
+        <ProtectedRoute><AppLayout><GeoAnalysis /></AppLayout></ProtectedRoute>
       } />
 
       {/* Admin routes */}
