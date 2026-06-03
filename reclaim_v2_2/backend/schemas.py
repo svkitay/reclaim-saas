@@ -160,6 +160,13 @@ class AnalyticsResponse(BaseModel):
 
 # ─── GEO Analysis ────────────────────────────────────────────────────────────
 
+class GeoPublicAnalyzeRequest(BaseModel):
+    store_name: str
+    city: str
+    store_website: Optional[str] = None
+    store_phone: Optional[str] = None
+    google_reviews_url: Optional[str] = None
+
 class GeoAnalyzeRequest(BaseModel):
     city: Optional[str] = None
 

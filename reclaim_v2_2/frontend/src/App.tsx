@@ -7,6 +7,7 @@ import { Toaster } from "react-hot-toast";
 // Auth pages
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import GeoChecker from "./pages/GeoChecker";
 
 // Retailer pages
 import Dashboard from "./pages/retailer/Dashboard";
@@ -75,6 +76,7 @@ function AppRoutes() {
       {/* Public routes */}
       <Route path="/login" element={user ? <Navigate to={user.role === "super_admin" ? "/admin" : "/dashboard"} replace /> : <Login />} />
       <Route path="/signup" element={user ? <Navigate to="/dashboard" replace /> : <Signup />} />
+      <Route path="/geo-check" element={<GeoChecker />} />
 
       {/* Retailer routes */}
       <Route path="/dashboard" element={

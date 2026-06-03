@@ -85,6 +85,8 @@ export const api = {
   runGeoAnalysis: (data: { city?: string }) =>
     request("/geo/analyze", { method: "POST", body: JSON.stringify(data) }),
   getGeoReport: () => request("/geo/report"),
+  publicGeoAnalyze: (data: { store_name: string; city: string; store_website?: string; store_phone?: string; google_reviews_url?: string }) =>
+    request("/geo/public-analyze", { method: "POST", body: JSON.stringify(data) }),
 
   // Admin
   adminOverview: () => request("/admin/overview"),

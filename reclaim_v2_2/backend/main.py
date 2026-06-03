@@ -785,6 +785,22 @@ def get_analytics(
     )
 
 
+# ─── GEO ANALYSIS (PUBLIC) ────────────────────────────────────────────────────
+
+@app.post("/api/geo/public-analyze")
+def public_geo_analyze(data: schemas.GeoPublicAnalyzeRequest):
+    """No auth required — used by the public GEO checker tool."""
+    result = geo_analyzer.run_geo_analysis(
+        store_name=data.store_name,
+        store_city=data.city,
+        store_website=data.store_website,
+        google_reviews_url=data.google_reviews_url,
+        store_phone=data.store_phone,
+        anthropic_api_key=None,  # uses platform ANTHROPIC_API_KEY env var
+    )
+    return result
+
+
 # ─── GEO ANALYSIS ─────────────────────────────────────────────────────────────
 
 @app.post("/api/geo/analyze")
